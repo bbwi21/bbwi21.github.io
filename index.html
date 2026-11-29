@@ -2178,6 +2178,19 @@
     dockScroll.scrollTop = dockScroll.scrollHeight;
   }
 
+  /* 넓은 화면에서 옆 채팅창 높이를 오피스 맵 영역에 딱 맞춥니다 */
+  function syncDockSize(){
+    var col = document.querySelector(".office-col");
+    var dock = document.querySelector(".office-dock");
+    if(!col || !dock) return;
+    if(window.matchMedia("(min-width:880px)").matches){
+      var h = Math.round(col.getBoundingClientRect().height);
+      if(h > 200) dock.style.height = h + "px";
+    }else{
+      dock.style.height = "";
+    }
+  }
+
   function messageNode(m){
     var p = PEOPLE[m.who] || PEOPLE.mong;
     var wrap = el("div", "msg" + (m.who === "me" ? " me" : ""));
@@ -3639,7 +3652,7 @@
     if(name === "meeting"){
       renderRoom();
     }
-    if(name === "office"){ startOffice(); } else { stopOffice(); closeAgentCard(); }
+    if(name === "office"){ startOffice(); syncDockSize(); } else { stopOffice(); closeAgentCard(); }
   }
 
   /* ── 초기화 ─────────────────────────────── */
@@ -3801,6 +3814,15 @@
 
     switchTab("office");
     initDb();
+
+    var officeImgEl = document.getElementById("officeImg");
+    if(officeImgEl){
+      if(officeImgEl.complete) syncDockSize();
+      officeImgEl.addEventListener("load", syncDockSize);
+    }
+    window.addEventListener("resize", syncDockSize);
+    setTimeout(syncDockSize, 400);
+    setTimeout(syncDockSize, 1400);
 
     document.addEventListener("visibilitychange", function(){
       if(document.hidden){ stopOffice(); }
