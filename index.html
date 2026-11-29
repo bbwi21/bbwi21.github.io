@@ -2373,6 +2373,7 @@
   function taskNode(t){
     var cat = CAT_INFO[t.cat] || CAT_INFO.exp;
     var dd = ddayOf(t.due);
+    if(!t.due && /매일/.test(t.meta || "")) dd = {text:"매일", soon:false};
     var card = el("div", "task" + (t.done ? " done" : ""));
 
     var check = el("button", "check", "✓");
