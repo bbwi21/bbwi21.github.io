@@ -50,7 +50,7 @@
     outline:2px solid #f4a0c6;outline-offset:2px;
   }
 
-  .stage{position:relative;z-index:1;max-width:960px;margin:0 auto;padding:26px 18px 34px}
+  .stage{position:relative;z-index:1;max-width:1040px;margin:0 auto;padding:26px 18px 34px}
   .app{
     background:var(--card);
     border-radius:30px;
@@ -597,8 +597,6 @@
     .chatter-sub{margin:6px 11px 0}
     .chatter-list{max-height:300px;padding:10px 10px 6px}
     .chatter-foot{padding:8px 11px 10px}
-    .office-stage .map-label.room[data-room="assembly"]{left:24% !important}
-    .office-stage .map-label.room[data-room="lounge"]{left:78% !important}
   }
 
   .empty{
@@ -761,6 +759,143 @@
     .office-foot{padding:9px 10px}
     .office-foot-note{font-size:9px}
   }
+  /* ── 오피스 맵 v6 · 움직이는 비서실 ───────────── */
+  .office-split{display:grid;gap:14px;align-items:stretch;grid-template-columns:minmax(0,1fr)}
+  @media(min-width:880px){.office-split{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr)}}
+  .office-col{min-width:0}
+  .office-tools{display:flex;gap:7px;flex-wrap:wrap;margin:0 0 9px}
+  .o-tool{
+    display:inline-flex;align-items:center;gap:5px;
+    border:1px solid #f7c6dc;background:#fff;color:#b13a72;
+    font-size:11.5px;font-weight:800;padding:8px 12px;border-radius:999px;
+    cursor:pointer;transition:.16s;-webkit-tap-highlight-color:transparent;
+    box-shadow:0 3px 10px rgba(244,114,182,.12);white-space:nowrap;
+  }
+  .o-tool:hover{background:#fff2f8;border-color:#f4a0c6;transform:translateY(-1px)}
+  .o-tool:active{transform:scale(.97)}
+  .o-tool.on{
+    background:linear-gradient(160deg,#ff9ec9,#f062a9);border-color:#f062a9;color:#fff;
+    box-shadow:0 8px 16px rgba(240,98,169,.3);
+  }
+
+  /* 걷는 캐릭터 레이어 */
+  .walk-layer{position:absolute;inset:0;z-index:120;pointer-events:none}
+  .agent{
+    position:absolute;width:7.6%;transform:translate(-50%,-100%);
+    transition-property:left,top;transition-duration:0ms;transition-timing-function:linear;
+    pointer-events:none;
+  }
+  .agent-in{transform-origin:50% 100%;transform:scale(var(--sc,1));transition:transform .5s ease}
+  .agent img{
+    display:block;width:100%;height:auto;pointer-events:auto;cursor:pointer;
+    -webkit-user-drag:none;user-select:none;
+    filter:drop-shadow(0 5px 6px rgba(70,40,58,.16));
+  }
+  .agent::after{
+    content:"";position:absolute;left:50%;bottom:-1.5%;width:66%;height:15%;
+    transform:translateX(-50%);border-radius:50%;pointer-events:none;
+    background:radial-gradient(50% 50% at 50% 50%,rgba(64,34,48,.30),rgba(64,34,48,0) 72%);
+  }
+  .agent.walking img{animation:stepBob .46s ease-in-out infinite}
+  .agent.walking::after{animation:shadowPop .46s ease-in-out infinite}
+  .agent.happy img{animation:happyHop .62s ease-out 1}
+  @keyframes stepBob{
+    0%{transform:translateY(0) rotate(-3deg)}
+    25%{transform:translateY(-9%) rotate(0)}
+    50%{transform:translateY(0) rotate(3deg)}
+    75%{transform:translateY(-9%) rotate(0)}
+    100%{transform:translateY(0) rotate(-3deg)}
+  }
+  @keyframes shadowPop{
+    0%,100%{transform:translateX(-50%) scale(.86);opacity:.95}
+    50%{transform:translateX(-50%) scale(1.12);opacity:.55}
+  }
+  @keyframes happyHop{
+    0%{transform:translateY(0) scale(1,1)}
+    35%{transform:translateY(-14%) scale(.94,1.06)}
+    70%{transform:translateY(0) scale(1.04,.96)}
+    100%{transform:translateY(0) scale(1,1)}
+  }
+
+  /* 캐릭터 말풍선 (캐릭터 위에 겹쳐 그리는 별도 레이어) */
+  .bubble-layer{position:absolute;inset:0;z-index:240;pointer-events:none}
+  .fbubble{
+    position:absolute;transform:translate(-50%,-100%) scale(.86);transform-origin:50% 100%;
+    background:#fff;color:#5d3b4c;border:1px solid #f8d5e5;border-radius:12px;
+    padding:5px 9px;font-size:9.8px;font-weight:800;line-height:1.4;
+    width:max-content;max-width:146px;text-align:center;white-space:normal;
+    box-shadow:0 8px 18px rgba(150,80,110,.22);opacity:0;
+    transition:opacity .22s ease,transform .26s cubic-bezier(.34,1.4,.6,1),left .34s linear,top .34s linear;
+  }
+  .fbubble::after{
+    content:"";position:absolute;left:50%;bottom:-5px;width:8px;height:8px;background:#fff;
+    border-right:1px solid #f8d5e5;border-bottom:1px solid #f8d5e5;
+    transform:translateX(-50%) rotate(45deg);border-bottom-right-radius:2px;
+  }
+  .fbubble.show{opacity:1;transform:translate(-50%,-100%) scale(1)}
+
+  /* 실시간 옆 채팅창 */
+  .office-dock{
+    display:flex;flex-direction:column;min-width:0;min-height:0;
+    border:1px solid var(--line);border-radius:22px;overflow:hidden;
+    background:linear-gradient(180deg,#fffdfe,#fff3f9);
+    box-shadow:0 12px 28px rgba(244,114,182,.1);
+  }
+  .dock-head{
+    display:flex;align-items:center;justify-content:space-between;gap:8px;
+    padding:11px 13px 8px;background:linear-gradient(180deg,#fff8fc,#ffeef7);
+    border-bottom:1px solid var(--line-soft);
+  }
+  .dock-title{font-size:12.5px;font-weight:900;color:#7a3d59;display:flex;align-items:center;gap:5px}
+  .dock-live{
+    display:inline-flex;align-items:center;gap:4px;font-size:9.5px;font-weight:800;
+    color:#2f8a63;background:#e9f9f1;border-radius:999px;padding:3px 7px;
+  }
+  .dock-live i{width:5px;height:5px;border-radius:50%;background:#3ecf8e;animation:dotPulse 2s infinite}
+  .dock-rooms{display:flex;gap:5px;padding:8px 11px 6px;overflow-x:auto;scrollbar-width:none}
+  .dock-rooms::-webkit-scrollbar{display:none}
+  .dock-room{
+    border:1px solid #fbd9e8;background:#fff;color:#a97f92;
+    font-size:10.5px;font-weight:800;padding:5px 10px;border-radius:999px;
+    cursor:pointer;white-space:nowrap;flex:0 0 auto;transition:.15s;
+  }
+  .dock-room:hover{border-color:#f5b6d1;color:#c2477f}
+  .dock-room.active{background:#fff;border-color:#f7b3cf;color:#d6337f;box-shadow:0 3px 10px rgba(244,114,182,.2)}
+  .dock-scroll{
+    flex:1 1 auto;min-height:220px;max-height:clamp(300px,48vh,560px);
+    overflow-y:auto;padding:10px 12px 4px;scroll-behavior:smooth;overscroll-behavior:contain;
+  }
+  .dock-scroll::-webkit-scrollbar{width:6px}
+  .dock-scroll::-webkit-scrollbar-thumb{background:#f8cfe2;border-radius:99px}
+  .dock-scroll .msg{gap:7px;margin-bottom:10px}
+  .dock-scroll .avatar{width:27px;height:27px;flex-basis:27px;font-size:12px;border-width:1.5px}
+  .dock-scroll .nm{font-size:10.5px}
+  .dock-scroll .rl{font-size:9px;padding:1px 5px}
+  .dock-scroll .tm{font-size:9px}
+  .dock-scroll .bubble{font-size:12px;line-height:1.6;padding:8px 11px}
+  .dock-scroll .msg .body{max-width:90%}
+  .dock-composer{border-top:1px solid var(--line);background:#fff8fc;padding:8px 10px 10px}
+  .dock-chips{display:flex;gap:5px;overflow-x:auto;padding:0 0 7px;scrollbar-width:none}
+  .dock-chips::-webkit-scrollbar{display:none}
+  .dock-chips .chip{font-size:10.5px;padding:4px 9px}
+  .dock-input-row{display:flex;gap:6px;align-items:flex-end}
+  #dockInput{
+    flex:1;resize:none;border:1px solid #fbd6e6;background:#fff;
+    border-radius:14px;padding:9px 11px;font-family:inherit;font-size:13.5px;
+    line-height:1.45;color:var(--ink);min-height:40px;max-height:96px;outline:none;
+    transition:border-color .15s,box-shadow .15s;
+  }
+  #dockInput:focus{border-color:#f4a8cb;box-shadow:0 0 0 3px rgba(244,168,203,.22)}
+  .dock-input-row .send{width:40px;height:40px;flex:0 0 40px;font-size:16px}
+  @media(max-width:560px){
+    .agent{width:9.6%}
+    .fbubble{font-size:9px;padding:4px 7px;max-width:124px}
+    .office-dock{border-radius:20px}
+    .dock-scroll{max-height:clamp(240px,40vh,420px);min-height:180px}
+    #dockInput{font-size:16px}
+    .o-tool{font-size:10.5px;padding:7px 10px}
+  }
+
   @media(prefers-reduced-motion:reduce){
     *{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important;scroll-behavior:auto !important}
   }
@@ -800,8 +935,8 @@
     <section class="panel active" id="panel-office" role="tabpanel" aria-label="오피스 맵">
       <div class="ws-intro">
         <span class="ws-badge">Workspace</span>
-        <h2 class="ws-title">민선 님, 5개 파트가 대기 중이에요</h2>
-        <p class="ws-sub">공간이나 담당자를 탭하면 최근 진행 현황을 바로 볼 수 있어요.</p>
+        <h2 class="ws-title">민선 님, 다섯 비서가 움직이고 있어요</h2>
+        <p class="ws-sub">탕비실·회의실·업무석을 오가는 비서들을 보면서, 옆 채팅창으로 바로 지시할 수 있어요.</p>
       </div>
 
       <div class="status-row" role="group" aria-label="비서실 상태">
@@ -810,33 +945,57 @@
         <span class="st-chip">Lv.2 몽이</span>
       </div>
 
-      <div class="office-card">
-        <div class="office-stage" id="officeStage">
-          <img class="office-img" id="officeImg" src="./office-map-v5.png?v=18" alt="민선 님 비서실 3D 클레이 오피스 — 다섯 비서가 각자 자리에서 노트북 화면을 보며 근무 중" draggable="false">
-          <div class="seat-layer" id="seatLayer">
-            <button class="seat-hit" type="button" data-agent="mong" style="left:49.4%;top:23%;width:9.4%;height:14.5%" aria-label="몽이 자세히 보기"></button>
-            <button class="seat-hit" type="button" data-agent="sunny" style="left:31.8%;top:42%;width:10%;height:13.5%" aria-label="써니 비서 자세히 보기"></button>
-            <button class="seat-hit" type="button" data-agent="han" style="left:49.8%;top:45.8%;width:10.2%;height:13.5%" aria-label="한결 비서 자세히 보기"></button>
-            <button class="seat-hit" type="button" data-agent="daon" style="left:26.2%;top:53%;width:9.8%;height:14.5%" aria-label="다온 비서 자세히 보기"></button>
-            <button class="seat-hit" type="button" data-agent="byul" style="left:42.6%;top:60.8%;width:10.2%;height:13.5%" aria-label="별하 비서 자세히 보기"></button>
-            <span class="seat-bubble" data-bubble="mong" role="status" style="left:53%;top:20.4%"></span>
-            <span class="seat-bubble" data-bubble="sunny" role="status" style="left:37.5%;top:42%"></span>
-            <span class="seat-bubble" data-bubble="han" role="status" style="left:55%;top:46.4%"></span>
-            <span class="seat-bubble" data-bubble="daon" role="status" style="left:30.5%;top:53%"></span>
-            <span class="seat-bubble" data-bubble="byul" role="status" style="left:48.5%;top:61%"></span>
+      <div class="office-split">
+        <div class="office-col">
+          <div class="office-tools" role="group" aria-label="비서 동선">
+            <button class="o-tool" id="btnGather" type="button">📢 회의 소집</button>
+            <button class="o-tool" id="btnCafe" type="button">☕ 탕비실 휴식</button>
+            <button class="o-tool on" id="btnWork" type="button">💻 업무 복귀</button>
           </div>
-          <button class="map-label room" type="button" data-room="assembly" style="left:18%;top:40%" aria-label="대회의실로 이동"><i aria-hidden="true"></i>대회의실</button>
-          <button class="map-label char" type="button" data-agent="mong" style="left:58%;top:37.5%" aria-label="몽이 자세히 보기"><i aria-hidden="true"></i>지휘실 · 몽이</button>
-          <button class="map-label char" type="button" data-agent="sunny" style="left:45%;top:49%" aria-label="써니 비서 자세히 보기"><i aria-hidden="true"></i>써니 비서</button>
-          <button class="map-label char" type="button" data-agent="han" style="left:64%;top:59.5%" aria-label="한결 비서 자세히 보기"><i aria-hidden="true"></i>한결 비서</button>
-          <button class="map-label char" type="button" data-agent="daon" style="left:27%;top:71%" aria-label="다온 비서 자세히 보기"><i aria-hidden="true"></i>다온 비서</button>
-          <button class="map-label char" type="button" data-agent="byul" style="left:49.5%;top:77%" aria-label="별하 비서 자세히 보기"><i aria-hidden="true"></i>별하 비서</button>
-          <button class="map-label room" type="button" data-room="lounge" style="left:83%;top:75%" aria-label="라운지로 이동"><i aria-hidden="true"></i>라운지</button>
+
+          <div class="office-card">
+            <div class="office-stage" id="officeStage">
+              <img class="office-img" id="officeImg" src="./office-bg-v6.jpg?v=19" alt="민선 님 비서실 3D 클레이 오피스 — 회의실·업무석·탕비실이 있는 사무실" draggable="false">
+              <div class="walk-layer" id="walkLayer"></div>
+              <div class="bubble-layer" id="bubbleLayer"></div>
+              <button class="map-label room" type="button" data-room="assembly" style="left:15%;top:19%" aria-label="회의실로 이동"><i aria-hidden="true"></i>🏛️ 회의실</button>
+              <button class="map-label room" type="button" data-room="command" style="left:34.5%;top:23%" aria-label="지휘석으로 이동"><i aria-hidden="true"></i>🎯 지휘석</button>
+              <button class="map-label room" type="button" data-room="lounge" style="left:68%;top:10%" aria-label="탕비실로 이동"><i aria-hidden="true"></i>☕ 탕비실</button>
+              <button class="map-label room" type="button" data-room="lounge" style="left:89%;top:90%" aria-label="라운지로 이동"><i aria-hidden="true"></i>🛋️ 라운지</button>
+            </div>
+            <div class="office-foot">
+              <span class="office-foot-note">🪄 한두 명씩 탕비실·동료 자리로 총총 걸어가요 · 캐릭터를 눌러 보세요</span>
+              <button class="office-cta" id="officeCta" type="button">💬 지휘석에서 지시하기</button>
+            </div>
+          </div>
         </div>
-        <div class="office-foot">
-          <span class="office-foot-note">🪄 다섯 비서가 자리에 앉아 근무 중 · 캐릭터나 공간을 눌러 보세요</span>
-          <button class="office-cta" id="officeCta" type="button">💬 지휘실에서 지시하기</button>
-        </div>
+
+        <aside class="office-dock" aria-label="실시간 채팅">
+          <div class="dock-head">
+            <span class="dock-title"><span aria-hidden="true">💬</span>실시간 채팅</span>
+            <span class="dock-live"><i aria-hidden="true"></i>LIVE</span>
+          </div>
+          <div class="dock-rooms" role="group" aria-label="대화방 선택">
+            <button class="dock-room active" type="button" data-room="assembly">🏛️ 대회의실</button>
+            <button class="dock-room" type="button" data-room="command">🎯 지휘실</button>
+            <button class="dock-room" type="button" data-room="lounge">☕ 라운지</button>
+          </div>
+          <div class="dock-scroll" id="dockScroll" role="log" aria-live="polite" aria-label="비서실 실시간 대화"></div>
+          <div class="dock-composer">
+            <div class="dock-chips" aria-label="멘션 칩">
+              <button class="chip all" type="button" data-mention="@all">@all</button>
+              <button class="chip" type="button" data-mention="@몽이">@몽이</button>
+              <button class="chip" type="button" data-mention="@써니비서">@써니</button>
+              <button class="chip" type="button" data-mention="@한결비서">@한결</button>
+              <button class="chip" type="button" data-mention="@다온비서">@다온</button>
+              <button class="chip" type="button" data-mention="@별하비서">@별하</button>
+            </div>
+            <div class="dock-input-row">
+              <textarea id="dockInput" rows="1" placeholder="여기서 바로 지시하기 (예: @써니비서 43번지 준비물 챙겨줘)" aria-label="실시간 채팅 입력"></textarea>
+              <button class="send" id="dockSend" type="button" aria-label="전송">↑</button>
+            </div>
+          </div>
+        </aside>
       </div>
 
       <!-- 💬 비서들끼리 대화 로그 -->
@@ -1983,7 +2142,7 @@
   }
 
   /* ── 회의실 ─────────────────────────────── */
-  var chatScroll, chatInput;
+  var chatScroll, chatInput, dockScroll, dockInput;
 
   function renderRoom(){
     var room = state.room;
@@ -1993,11 +2152,27 @@
       b.classList.toggle("active", on);
       b.setAttribute("aria-pressed", on ? "true" : "false");
     });
-    chatScroll.textContent = "";
-    var list = state.rooms[room] || [];
-    list.forEach(function(m){ chatScroll.appendChild(messageNode(m)); });
-    Object.keys(typingSet).forEach(function(who){ chatScroll.appendChild(typingNode(who)); });
-    chatScroll.scrollTop = chatScroll.scrollHeight;
+    if(chatScroll){
+      chatScroll.textContent = "";
+      var list = state.rooms[room] || [];
+      list.forEach(function(m){ chatScroll.appendChild(messageNode(m)); });
+      Object.keys(typingSet).forEach(function(who){ chatScroll.appendChild(typingNode(who)); });
+      chatScroll.scrollTop = chatScroll.scrollHeight;
+    }
+    renderDock();
+  }
+
+  /* 오피스 맵 옆 실시간 채팅창 — 같은 대화방을 그대로 비춥니다 */
+  function renderDock(){
+    if(!dockScroll) return;
+    Array.prototype.forEach.call(document.querySelectorAll(".dock-room"), function(b){
+      b.classList.toggle("active", b.getAttribute("data-room") === state.room);
+    });
+    dockScroll.textContent = "";
+    var list = state.rooms[state.room] || [];
+    list.forEach(function(m){ dockScroll.appendChild(messageNode(m)); });
+    Object.keys(typingSet).forEach(function(who){ dockScroll.appendChild(typingNode(who)); });
+    dockScroll.scrollTop = dockScroll.scrollHeight;
   }
 
   function messageNode(m){
@@ -2063,8 +2238,9 @@
   function setTyping(who, on){
     if(on) typingSet[who] = true;
     else delete typingSet[who];
-    var panel = document.getElementById("panel-meeting");
-    if(panel && panel.classList.contains("active")) renderRoom();
+    var mP = document.getElementById("panel-meeting");
+    var oP = document.getElementById("panel-office");
+    if((mP && mP.classList.contains("active")) || (oP && oP.classList.contains("active"))) renderRoom();
   }
 
   function hasAny(text, words){
@@ -2325,13 +2501,15 @@
     });
   }
 
-  function sendMessage(){
-    var text = chatInput.value.trim();
+  function sendMessage(inputEl){
+    var input = inputEl || chatInput;
+    if(!input) return;
+    var text = input.value.trim();
     if(!text) return;
     var room = state.room;
     pushMessage(room, {who:"me", text:text, time:nowTime()});
-    chatInput.value = "";
-    chatInput.style.height = "auto";
+    input.value = "";
+    input.style.height = "auto";
     var targets = parseMentions(text);
     if(aiReady()) respondWithAI(text, targets, room);
     else respondLocal(text, targets, room);
@@ -2574,74 +2752,232 @@
   var OFFICE_ZONE_NAME = {assembly:"대회의실", command:"지휘실", work:"업무존", lounge:"라운지"};
   var OFFICE_ZONE_TO = {assembly:"대회의실로", command:"지휘실로", work:"업무존으로", lounge:"라운지로"};
   var AGENTS = [
-    {id:"mong",  name:"몽이",      role:"비서실장 · 총괄",  img:"./char-mong.png?v=16",  zone:"command", chat:"command",  mention:"@몽이",
+    {id:"mong",  name:"몽이",      role:"비서실장 · 총괄",  img:"./sprites/mong.png?v=19",  zone:"command", chat:"command",  mention:"@몽이",
      lines:["민선 님, 다들 잘 돌아가고 있어요 🌸","지휘실에서 결산 보고 준비 중이에요","필요한 일은 저에게 말씀만 하세요!"]},
-    {id:"sunny", name:"써니 비서", role:"체험단 · 블로그",  img:"./char-sunny.png?v=16", zone:"work",    chat:"assembly", mention:"@써니비서",
+    {id:"sunny", name:"써니 비서", role:"체험단 · 블로그",  img:"./sprites/sunny.png?v=19", zone:"work",    chat:"assembly", mention:"@써니비서",
      lines:["체험단 26건 정리 중이에요 ✍️","43번지 준비물 목록 만들게요!","블로그 초안 다듬고 있어요 ☺️"]},
-    {id:"han",   name:"한결 비서", role:"재무 · 자금",      img:"./char-han.png?v=16",   zone:"work",    chat:"command",  mention:"@한결비서",
+    {id:"han",   name:"한결 비서", role:"재무 · 자금",      img:"./sprites/han.png?v=19",   zone:"work",    chat:"command",  mention:"@한결비서",
      lines:["월말 자금 마감 체크 중이에요 💼","자금일보 다시 맞춰볼게요!","11/30 세무 마감 준비 완료!","한국회계기준원 기준서 개정 점검 중이에요 📚"]},
-    {id:"daon",  name:"다온 비서", role:"청약 · 생활",      img:"./char-daon.png?v=16",  zone:"work",    chat:"lounge",   mention:"@다온비서",
+    {id:"daon",  name:"다온 비서", role:"청약 · 생활",      img:"./sprites/daon.png?v=19",  zone:"work",    chat:"lounge",   mention:"@다온비서",
      lines:["투룸 청약 오늘도 0건이에요 🏠","히로시마 일정 살펴보는 중!","달러박스 알림 대기하고 있어요"]},
-    {id:"byul",  name:"별하 비서", role:"사주 · 택일",      img:"./char-byul.png?v=16",  zone:"work",    chat:"assembly", mention:"@별하비서",
+    {id:"byul",  name:"별하 비서", role:"사주 · 택일",      img:"./sprites/byul.png?v=19",  zone:"work",    chat:"assembly", mention:"@별하비서",
      lines:["2028-09-23 택일 표 정리했어요 🔮","오늘 일진 살펴보는 중이에요","원국 펴 두고 기다릴게요 ✨"]}
   ];
 
   var officeTimer = null;
+  /* ── 오피스 맵 v6 · 걸어 다니는 비서 5인 ─────────────── */
+  /* 좌표는 배경 이미지(office-bg-v6.png) 대비 % 입니다. */
+  var OFFICE_NODES = {
+    /* 각자 자리 (의자 앞) */
+    s_mong:[43,39.5], s_sunny:[38,67.5], s_han:[48,53], s_daon:[64,60], s_byul:[52,77],
+    /* 회의실 테이블 좌석 */
+    m1:[14.5,46.5], m2:[19.5,47], m3:[16.5,37.5], m4:[22.5,31], m5:[28.5,39.5],
+    m_in:[28,51], m_out:[31.5,55],
+    /* 탕비실 */
+    cf1:[64,38.5], cf2:[68,47], cf3:[75,48], cf4:[81.5,46.5], cf5:[60,43],
+    q1:[62,42], q2:[66,49], q3:[72,51], q4:[78,48],
+    /* 통로 */
+    H:[76,54], G:[76,64], F:[70,72], E:[60,80], D:[50,82], C:[38,78], Q:[43,73],
+    B:[30,70], R:[58,72], S:[64,66], U:[54,57], W:[48,57.5],
+    N:[36,45], O:[33,50], M:[48,38], L:[53,38], K:[58,36],
+    /* 라운지 */
+    lg1:[82,72], lg2:[88,78]
+  };
+  var OFFICE_EDGES = [
+    ["s_sunny","B"],
+    ["B","C"],["B","m_out"],["C","Q"],["Q","D"],["D","E"],["E","F"],["F","G"],
+    ["G","S"],["S","R"],["R","U"],["R","E"],["U","W"],["W","s_han"],
+    ["S","s_daon"],["Q","s_byul"],["D","s_byul"],
+    ["m_out","m_in"],["m_in","m5"],["m5","m4"],["m4","m3"],["m3","m1"],["m1","m2"],
+    ["m_out","O"],["O","N"],["N","M"],["M","s_mong"],["M","L"],["L","K"],
+    ["K","q1"],["q1","cf1"],["q1","cf5"],["q1","q2"],["q2","cf2"],["q2","q3"],
+    ["q3","cf3"],["q3","q4"],["q4","cf4"],["q4","H"],
+    ["H","G"],["G","lg1"],["lg1","lg2"]
+  ];
+  var OFFICE_HOME = {mong:"s_mong", sunny:"s_sunny", han:"s_han", daon:"s_daon", byul:"s_byul"};
+  var OFFICE_MEET = {mong:"m1", sunny:"m2", han:"m3", daon:"m4", byul:"m5"};
+  var OFFICE_CAFE = {mong:"cf1", sunny:"cf2", han:"cf3", daon:"cf4", byul:"cf5"};
+  var OFFICE_VISIT = {mong:"M", sunny:"B", han:"U", daon:"S", byul:"C"};
+  var OFFICE_AGENT_IDS = ["mong","sunny","han","daon","byul"];
+
   var officeAgents = [];
   var activeAgent = null;
   var popTimer = null;
+  var officeMode = "work";
+  var officeModeTimer = null;
+  var officeNextWander = 0;
+  var OFFICE_ADJ = null;
 
   function rand(a, b){ return a + Math.random() * (b - a); }
 
+  function officeAdj(){
+    if(OFFICE_ADJ) return OFFICE_ADJ;
+    OFFICE_ADJ = {};
+    OFFICE_EDGES.forEach(function(e){
+      if(!OFFICE_ADJ[e[0]]) OFFICE_ADJ[e[0]] = [];
+      if(!OFFICE_ADJ[e[1]]) OFFICE_ADJ[e[1]] = [];
+      OFFICE_ADJ[e[0]].push(e[1]);
+      OFFICE_ADJ[e[1]].push(e[0]);
+    });
+    return OFFICE_ADJ;
+  }
+
+  /* 그래프 최단 경로(BFS) — 방과 방 사이를 실제 통로로 걷습니다 */
+  function officeRoute(from, to){
+    if(from === to) return [];
+    var adj = officeAdj();
+    if(!adj[from] || !adj[to]) return null;
+    var prev = {}, seen = {}, q = [from];
+    seen[from] = true;
+    while(q.length){
+      var cur = q.shift();
+      var nb = adj[cur];
+      for(var i = 0; i < nb.length; i++){
+        var n = nb[i];
+        if(seen[n]) continue;
+        seen[n] = true;
+        prev[n] = cur;
+        if(n === to){
+          var path = [], c = n;
+          while(c !== from){ path.unshift(c); c = prev[c]; }
+          return path;
+        }
+        q.push(n);
+      }
+    }
+    return null;
+  }
+
+  function agentOf(id){
+    for(var i = 0; i < officeAgents.length; i++){
+      if(officeAgents[i].def.id === id) return officeAgents[i];
+    }
+    return null;
+  }
+
   function buildOffice(){
     if(officeAgents.length) return;
-    AGENTS.forEach(function(a){
-      var hit   = document.querySelector('.seat-hit[data-agent="' + a.id + '"]');
-      var label = document.querySelector('.map-label[data-agent="' + a.id + '"]');
-      var bub   = document.querySelector('.seat-bubble[data-bubble="' + a.id + '"]');
-      var st = {def:a, hit:hit, label:label, bubble:bub, bubbleTimer:null, next:0};
+    var layer = document.getElementById("walkLayer");
+    var blayer = document.getElementById("bubbleLayer");
+    if(!layer || !blayer) return;
+    AGENTS.forEach(function(def){
+      var node = OFFICE_HOME[def.id];
+      var p = OFFICE_NODES[node];
+      if(!p) return;
+
+      var box = document.createElement("div");
+      box.className = "agent";
+      box.setAttribute("data-agent", def.id);
+      box.setAttribute("role", "button");
+      box.setAttribute("tabindex", "0");
+      box.setAttribute("aria-label", def.name + " — 눌러서 대화하기");
+
+      var inner = document.createElement("div");
+      inner.className = "agent-in";
+      var img = document.createElement("img");
+      img.src = def.img;
+      img.alt = "";
+      img.draggable = false;
+      inner.appendChild(img);
+      box.appendChild(inner);
+      layer.appendChild(box);
+
+      var bub = document.createElement("span");
+      bub.className = "fbubble";
+      bub.setAttribute("role", "status");
+      blayer.appendChild(bub);
+
+      var st = {
+        def:def, el:box, inEl:inner, img:img, bub:bub,
+        node:node, x:p[0], y:p[1], zone:"work", spot:null,
+        busy:false, queue:null, timer:null, bubTimer:null
+      };
+      placeAgent(st, p[0], p[1], 0);
+
+      box.addEventListener("click", function(e){ e.stopPropagation(); greetAgent(st); });
+      box.addEventListener("keydown", function(e){
+        if(e.key === "Enter" || e.key === " "){ e.preventDefault(); e.stopPropagation(); greetAgent(st); }
+      });
       officeAgents.push(st);
-      if(hit) hit.addEventListener("click", function(e){ e.stopPropagation(); greetAgent(st); });
-      if(label) label.addEventListener("click", function(e){ e.stopPropagation(); greetAgent(st); });
     });
   }
 
+  function placeAgent(st, x, y, ms){
+    st.x = x; st.y = y;
+    var d = Math.max(0, ms || 0);
+    st.el.style.transitionDuration = d + "ms";
+    st.el.style.left = x + "%";
+    st.el.style.top = y + "%";
+    st.el.style.zIndex = String(100 + Math.round(y));
+    var sc = 0.86 + Math.max(0, Math.min(1, (y - 28) / 58)) * 0.34;
+    st.el.style.setProperty("--sc", sc.toFixed(3));
+    st.bub.style.left = x + "%";
+    st.bub.style.top = (y - 8.6 * sc).toFixed(2) + "%";
+  }
+
+  function walkRoute(st, target, done){
+    if(!st || !target) return false;
+    if(st.busy){ st.queue = {target:target, done:done}; return false; }
+    var path = officeRoute(st.node, target);
+    if(!path){ if(done) done(); return false; }
+    st.busy = true;
+    st.el.classList.add("walking");
+    var i = 0;
+    function step(){
+      if(i >= path.length){
+        st.busy = false;
+        st.el.classList.remove("walking");
+        if(st.queue){
+          var q = st.queue; st.queue = null;
+          walkRoute(st, q.target, q.done);
+          return;
+        }
+        if(done) done();
+        return;
+      }
+      var id = path[i++];
+      var p = OFFICE_NODES[id];
+      var dist = Math.hypot(p[0] - st.x, p[1] - st.y);
+      var ms = Math.max(340, dist * 88);
+      st.node = id;
+      placeAgent(st, p[0], p[1], ms);
+      st.timer = setTimeout(step, ms + 40);
+    }
+    step();
+    return true;
+  }
+
   function showBubble(st, text, ms){
-    if(!st || !st.bubble) return;
-    st.bubble.textContent = text;
-    st.bubble.classList.add("show");
-    clearTimeout(st.bubbleTimer);
-    st.bubbleTimer = setTimeout(function(){ st.bubble.classList.remove("show"); }, ms || 3600);
+    if(!st || !st.bub) return;
+    st.bub.textContent = text;
+    st.bub.classList.add("show");
+    clearTimeout(st.bubTimer);
+    st.bubTimer = setTimeout(function(){ st.bub.classList.remove("show"); }, ms || 3600);
   }
 
   function hideBubble(st){
-    if(!st || !st.bubble) return;
-    clearTimeout(st.bubbleTimer);
-    st.bubble.classList.remove("show");
-  }
-
-  function pulseSeat(st){
-    if(st.hit){
-      st.hit.classList.remove("talk");
-      void st.hit.offsetWidth;
-      st.hit.classList.add("talk");
-      setTimeout(function(){ st.hit.classList.remove("talk"); }, 1360);
-    }
-    if(st.label){
-      st.label.classList.remove("talk");
-      void st.label.offsetWidth;
-      st.label.classList.add("talk");
-      setTimeout(function(){ st.label.classList.remove("talk"); }, 780);
-    }
+    if(!st || !st.bub) return;
+    clearTimeout(st.bubTimer);
+    st.bub.classList.remove("show");
   }
 
   function greetAgent(st){
     if(!st) return;
     var lines = st.def.lines;
-    officeAgents.forEach(function(o){ if(o !== st) hideBubble(o); });
-    showBubble(st, lines[Math.floor(Math.random() * lines.length)]);
-    pulseSeat(st);
+    showBubble(st, lines[Math.floor(Math.random() * lines.length)], 3800);
+    st.el.classList.remove("happy");
+    void st.el.offsetWidth;
+    st.el.classList.add("happy");
+    setTimeout(function(){ st.el.classList.remove("happy"); }, 700);
     openAgentCard(st);
+  }
+
+  function agentWhere(st){
+    if(st.zone === "cafe") return "탕비실에서 커피 마시는 중";
+    if(st.zone === "meeting") return "회의실에 모여 있는 중";
+    if(st.zone === "lounge") return "라운지에서 잠깐 쉬는 중";
+    if(st.zone === "visit") return "동료 자리로 잠깐 놀러 간 중";
+    return "업무석에서 근무 중";
   }
 
   function openAgentCard(st){
@@ -2665,7 +3001,7 @@
 
     var where = el("div", "ap-where");
     where.appendChild(el("i", null, ""));
-    where.appendChild(document.createTextNode("지금 " + OFFICE_ZONE_NAME[st.def.zone] + " 책상에서 근무 중"));
+    where.appendChild(document.createTextNode("지금 " + agentWhere(st)));
     var line = el("p", "ap-line", st.def.lines[0]);
 
     var go = el("button", "ap-go", "💬 " + st.def.name + "와 대화하기 →");
@@ -2682,7 +3018,7 @@
       switchTab("meeting");
       if(chatInput){
         chatInput.value = mention + " ";
-        autoGrow();
+        autoGrow(chatInput);
         chatInput.focus();
       }
       toast(OFFICE_ZONE_NAME[room] + "에서 " + nm + "와 대화를 시작해요 💬");
@@ -2701,43 +3037,166 @@
     popTimer = setTimeout(function(){ if(!pop.classList.contains("show")) pop.textContent = ""; }, 220);
   }
 
+  function setOfficeMode(mode){
+    officeMode = mode;
+    clearTimeout(officeModeTimer);
+    var map = {work:"btnWork", meeting:"btnGather", cafe:"btnCafe"};
+    Object.keys(map).forEach(function(k){
+      var b = document.getElementById(map[k]);
+      if(b) b.classList.toggle("on", k === mode);
+    });
+  }
+
+  function officeReturnAll(lines){
+    AGENTS.forEach(function(def, i){
+      var st = agentOf(def.id);
+      if(!st) return;
+      st.zone = "work";
+      st.spot = null;
+      setTimeout(function(){
+        walkRoute(st, OFFICE_HOME[def.id], function(){
+          if(lines && lines.length) showBubble(st, lines[i % lines.length], 2600);
+        });
+      }, i * 90);
+    });
+  }
+
+  function gatherMeeting(){
+    buildOffice();
+    setOfficeMode("meeting");
+    var lines = {
+      mong:"회의 시작하죠, 다들 모여 주세요 📢",
+      sunny:"43번지 준비물 목록 가져왔어요 ✍️",
+      han:"월말 마감 표 공유드릴게요 💼",
+      daon:"청약·생활 안건 정리했습니다 🏠",
+      byul:"택일 표도 함께 봐요 🔮"
+    };
+    AGENTS.forEach(function(def, i){
+      var st = agentOf(def.id);
+      if(!st) return;
+      st.zone = "meeting";
+      setTimeout(function(){
+        walkRoute(st, OFFICE_MEET[def.id], function(){
+          showBubble(st, lines[def.id], 5600);
+        });
+      }, i * 260);
+    });
+    state.room = "assembly";
+    saveState();
+    renderRoom();
+    pushMessage("assembly", {who:"mong", text:"📢 회의 소집! 다섯 명 다 회의실로 모였습니다. 오늘 안건은 ① 체험단 마감 3건 ② 11/30 월말 세무·자금 ③ 12/8 청약·달러박스 일정 순서로 볼게요."});
+    toast("📢 다섯 비서가 회의실로 모이고 있어요", 2400);
+    officeModeTimer = setTimeout(function(){ if(officeMode === "meeting"){ setOfficeMode("work"); officeReturnAll(["회의 마치고 복귀합니다 💻"]); } }, 95000);
+  }
+
+  function takeBreak(){
+    buildOffice();
+    setOfficeMode("cafe");
+    var lines = ["아아 한 잔 마시고 올게요 ☕","카페인 충전 중! ⚡","쿠키 하나만 집고… 🍪","따뜻한 라떼 한 잔 ☕","잠깐 숨 고르고 올게요 🌿"];
+    AGENTS.forEach(function(def, i){
+      var st = agentOf(def.id);
+      if(!st) return;
+      st.zone = "cafe";
+      st.spot = OFFICE_CAFE[def.id];
+      setTimeout(function(){
+        walkRoute(st, OFFICE_CAFE[def.id], function(){
+          showBubble(st, lines[i % lines.length], 5600);
+        });
+      }, i * 240);
+    });
+    toast("☕ 비서들이 탕비실로 총총 걸어가요", 2200);
+    officeModeTimer = setTimeout(function(){ if(officeMode === "cafe"){ setOfficeMode("work"); officeReturnAll(["커피 충전 완료, 복귀합니다 ⚡"]); } }, 42000);
+  }
+
+  function backToWork(){
+    buildOffice();
+    setOfficeMode("work");
+    officeReturnAll(["자리로 복귀합니다 💻","업무 복귀 ✔️","이어서 할게요 ✍️","다시 집중 모드 💼"]);
+    toast("💻 비서들이 각자 자리로 돌아갑니다", 2000);
+  }
+
+  function freeCafeSpot(){
+    var used = {};
+    officeAgents.forEach(function(a){ if(a.zone === "cafe" && a.spot) used[a.spot] = true; });
+    var open = ["cf2","cf3","cf4","cf1"].filter(function(n){ return !used[n]; });
+    return open.length ? open[Math.floor(Math.random() * open.length)] : null;
+  }
+
+  /* 가만히 둬도 한두 명씩 탕비실·동료 자리·라운지로 다녀옵니다 */
   function officeTick(){
+    if(!officeAgents.length) return;
+    if(state.motionOn === false) return;
+    if(officeMode !== "work") return;
     var now = Date.now();
-    var talking = false;
-    officeAgents.forEach(function(st){
-      if(st.bubble && st.bubble.classList.contains("show")) talking = true;
-    });
-    officeAgents.forEach(function(st){
-      if(now < st.next) return;
-      st.next = now + rand(4600, 8800);
-      if(talking) return;
-      talking = true;
-      var lines = st.def.lines;
-      showBubble(st, lines[Math.floor(Math.random() * lines.length)], 3800);
-      pulseSeat(st);
-    });
+    if(now < officeNextWander) return;
+    officeNextWander = now + rand(12000, 22000);
+    var idle = officeAgents.filter(function(a){ return !a.busy && !a.queue; });
+    if(!idle.length) return;
+    var st = idle[Math.floor(Math.random() * idle.length)];
+    var roll = Math.random();
+
+    if(roll < 0.46){
+      var spot = freeCafeSpot();
+      if(!spot) return;
+      st.spot = spot;
+      walkRoute(st, spot, function(){
+        st.zone = "cafe";
+        showBubble(st, pick(["아아 한 잔 마시고 올게요 ☕","카페인 충전 중! ⚡","물 한 잔 마시고 올게요 💧"]), 4200);
+        setTimeout(function(){
+          if(st.busy || officeMode !== "work") return;
+          walkRoute(st, OFFICE_HOME[st.def.id], function(){
+            st.zone = "work"; st.spot = null;
+            showBubble(st, "다시 일할게요 💪", 2200);
+          });
+        }, rand(6000, 11000));
+      });
+    }else if(roll < 0.82){
+      var others = idle.filter(function(a){ return a !== st; });
+      if(!others.length) return;
+      var other = others[Math.floor(Math.random() * others.length)];
+      var target = (other.zone === "work") ? OFFICE_VISIT[other.def.id] : other.node;
+      st.zone = "visit";
+      walkRoute(st, target, function(){
+        showBubble(st, other.def.name + ", 잠깐 봐요 👀", 3600);
+        setTimeout(function(){ showBubble(other, "네, 여기 있어요!", 3200); }, 700);
+        setTimeout(function(){
+          if(st.busy || officeMode !== "work") return;
+          walkRoute(st, OFFICE_HOME[st.def.id], function(){
+            st.zone = "work";
+            showBubble(st, "들어왔습니다 ✍️", 2000);
+          });
+        }, rand(7000, 11000));
+      });
+    }else{
+      var target2 = (Math.random() < 0.5) ? "lg1" : "lg2";
+      st.zone = "lounge";
+      walkRoute(st, target2, function(){
+        showBubble(st, pick(["여기 앉으면 마음이 편해져요 🌿","잠깐 쉬다 갈게요 🛋️"]), 3600);
+        setTimeout(function(){
+          if(st.busy || officeMode !== "work") return;
+          walkRoute(st, OFFICE_HOME[st.def.id], function(){
+            st.zone = "work";
+            showBubble(st, "쉬고 왔습니다 ☺️", 2000);
+          });
+        }, rand(6000, 10000));
+      });
+    }
   }
 
   function startOffice(){
     buildOffice();
     var stage = document.getElementById("officeStage");
     if(stage) stage.classList.add("motion-live");
-    if(state.motionOn === false) return;
     if(officeTimer) return;
-    var now = Date.now();
-    officeAgents.forEach(function(st, i){ st.next = now + 1500 + i * 2400; });
-    officeTimer = setInterval(officeTick, 1000);
+    if(!officeNextWander) officeNextWander = Date.now() + rand(5000, 9000);
+    officeTimer = setInterval(officeTick, 1500);
   }
 
   function stopOffice(){
     if(officeTimer){ clearInterval(officeTimer); officeTimer = null; }
     var stage = document.getElementById("officeStage");
     if(stage) stage.classList.remove("motion-live");
-    officeAgents.forEach(function(st){
-      hideBubble(st);
-      if(st.hit) st.hit.classList.remove("talk");
-      if(st.label) st.label.classList.remove("talk");
-    });
+    officeAgents.forEach(function(st){ hideBubble(st); });
   }
 
   function syncMotionUi(){
@@ -2776,6 +3235,9 @@
     if(room === "work"){ switchTab("work"); toast("업무존 · 작업실로 이동했어요"); return; }
     goOfficeRoom(room);
   }
+
+  /* 탭이 오피스 맵이 아니어도 내부 상태가 이어지도록 하는 빈 훅 (기존 호환) */
+  function officePulse(){ /* noop */ }
 
   /* ── 💬 비서들끼리 대화 로그 ─────────────── */
   var CHATTER_MAX   = 160;   /* 저장해 두는 최대 건수 */
@@ -3181,6 +3643,8 @@
   function init(){
     chatScroll = $("#chatScroll");
     chatInput = $("#chatInput");
+    dockScroll = $("#dockScroll");
+    dockInput = $("#dockInput");
     $("#headDate").textContent = todayLabel();
 
     loadState();
@@ -3208,20 +3672,46 @@
     if(motionChip){ motionChip.addEventListener("click", function(e){ e.stopPropagation(); toggleMotion(); }); }
     syncMotionUi();
 
+    /* 오피스 맵 옆 실시간 채팅창 */
+    Array.prototype.forEach.call(document.querySelectorAll(".dock-room"), function(b){
+      b.addEventListener("click", function(){
+        state.room = b.getAttribute("data-room");
+        saveState();
+        renderRoom();
+      });
+    });
+    var dockSend = document.getElementById("dockSend");
+    if(dockSend){ dockSend.addEventListener("click", function(){ sendMessage(dockInput); }); }
+    if(dockInput){
+      dockInput.addEventListener("keydown", function(e){
+        if(e.key === "Enter" && !e.shiftKey && !e.isComposing){ e.preventDefault(); sendMessage(dockInput); }
+      });
+      dockInput.addEventListener("input", function(){ autoGrow(dockInput); });
+    }
+
+    /* 비서 동선 버튼 */
+    var btnGather = document.getElementById("btnGather");
+    if(btnGather){ btnGather.addEventListener("click", function(e){ e.stopPropagation(); gatherMeeting(); }); }
+    var btnCafe = document.getElementById("btnCafe");
+    if(btnCafe){ btnCafe.addEventListener("click", function(e){ e.stopPropagation(); takeBreak(); }); }
+    var btnWork = document.getElementById("btnWork");
+    if(btnWork){ btnWork.addEventListener("click", function(e){ e.stopPropagation(); backToWork(); }); }
+
     /* 방 그림(이미지 영역) 직접 클릭 — 좌표로 방을 고름 */
     var officeStage = document.getElementById("officeStage");
     if(officeStage){
       officeStage.addEventListener("click", function(e){
         var t = e.target;
-        if(t && t.closest && t.closest("button")) return;   // 핀·캐릭터는 각자 처리
+        if(t && t.closest && (t.closest("button") || t.closest(".agent"))) return;   // 핀·캐릭터는 각자 처리
         var r = officeStage.getBoundingClientRect();
         if(!r.width || !r.height) return;
         var x = (e.clientX - r.left) / r.width * 100;
         var y = (e.clientY - r.top) / r.height * 100;
         var room;
-        if(x < 33) room = "assembly";
-        else if(y < 37 && x > 40) room = "command";
-        else if(x > 72 && y > 58) room = "lounge";
+        if(x < 34 && y < 62) room = "assembly";
+        else if(x > 55 && y < 50) room = "lounge";
+        else if(x > 38 && x < 58 && y < 33) room = "command";
+        else if(x > 78 && y > 52) room = "lounge";
         else room = "work";
         closeAgentCard();
         goSpot(room);
@@ -3236,23 +3726,26 @@
     if(officeCta){ officeCta.addEventListener("click", function(e){ e.stopPropagation(); goSpot("command"); }); }
     Array.prototype.forEach.call(document.querySelectorAll(".chip"), function(b){
       b.addEventListener("click", function(){
+        var inDock = !!(b.closest && b.closest(".dock-composer"));
+        var inp = inDock ? dockInput : chatInput;
+        if(!inp) return;
         var tag = b.getAttribute("data-mention") + " ";
-        var val = chatInput.value;
-        var focused = document.activeElement === chatInput;
+        var val = inp.value;
+        var focused = document.activeElement === inp;
         if(!focused || val === ""){
-          chatInput.value = (val ? val.replace(/\s+$/, "") + " " : "") + tag;
+          inp.value = (val ? val.replace(/\s+$/, "") + " " : "") + tag;
         }else{
-          var s0 = chatInput.selectionStart || 0;
-          var s1 = chatInput.selectionEnd || s0;
+          var s0 = inp.selectionStart || 0;
+          var s1 = inp.selectionEnd || s0;
           var pre = val.slice(0, s0);
           var post = val.slice(s1);
           if(pre && !/\s$/.test(pre)) pre += " ";
-          chatInput.value = pre + tag + post;
+          inp.value = pre + tag + post;
         }
-        chatInput.focus();
-        var pos = chatInput.value.length;
-        try{ chatInput.setSelectionRange(pos, pos); }catch(e){}
-        autoGrow();
+        inp.focus();
+        var pos = inp.value.length;
+        try{ inp.setSelectionRange(pos, pos); }catch(e){}
+        autoGrow(inp);
       });
     });
     Array.prototype.forEach.call(document.querySelectorAll(".filter"), function(b){
@@ -3263,14 +3756,14 @@
       });
     });
 
-    $("#sendBtn").addEventListener("click", sendMessage);
+    $("#sendBtn").addEventListener("click", function(){ sendMessage(chatInput); });
     chatInput.addEventListener("keydown", function(e){
       if(e.key === "Enter" && !e.shiftKey && !e.isComposing){
         e.preventDefault();
-        sendMessage();
+        sendMessage(chatInput);
       }
     });
-    chatInput.addEventListener("input", autoGrow);
+    chatInput.addEventListener("input", function(){ autoGrow(chatInput); });
 
     $("#addTaskBtn").addEventListener("click", addTask);
     $("#newTitle").addEventListener("keydown", function(e){
@@ -3312,9 +3805,11 @@
     });
   }
 
-  function autoGrow(){
-    chatInput.style.height = "auto";
-    chatInput.style.height = Math.min(chatInput.scrollHeight, 110) + "px";
+  function autoGrow(inputEl){
+    var inp = inputEl || chatInput;
+    if(!inp) return;
+    inp.style.height = "auto";
+    inp.style.height = Math.min(inp.scrollHeight, 110) + "px";
   }
 
   if(document.readyState === "loading"){
