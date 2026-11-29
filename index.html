@@ -2184,8 +2184,10 @@
     var dock = document.querySelector(".office-dock");
     if(!col || !dock) return;
     if(window.matchMedia("(min-width:880px)").matches){
-      var h = Math.round(col.getBoundingClientRect().height);
-      if(h > 200) dock.style.height = h + "px";
+      var card = document.querySelector(".office-card");
+      var tools = document.querySelector(".office-tools");
+      var h = (card ? card.getBoundingClientRect().height : 0) + (tools ? tools.getBoundingClientRect().height + 9 : 0);
+      if(h > 200) dock.style.height = Math.round(h) + "px";
     }else{
       dock.style.height = "";
     }
