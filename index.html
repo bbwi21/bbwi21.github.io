@@ -761,7 +761,10 @@
   }
   /* ── 오피스 맵 v6 · 움직이는 비서실 ───────────── */
   .office-split{display:grid;gap:14px;align-items:stretch;grid-template-columns:minmax(0,1fr)}
-  @media(min-width:880px){.office-split{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr)}}
+  @media(min-width:880px){
+    .office-split{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr)}
+    .dock-scroll{max-height:none;min-height:0}
+  }
   .office-col{min-width:0}
   .office-tools{display:flex;gap:7px;flex-wrap:wrap;margin:0 0 9px}
   .o-tool{
@@ -781,7 +784,7 @@
   /* 걷는 캐릭터 레이어 */
   .walk-layer{position:absolute;inset:0;z-index:120;pointer-events:none}
   .agent{
-    position:absolute;width:7.6%;transform:translate(-50%,-100%);
+    position:absolute;width:8.4%;transform:translate(-50%,-100%);
     transition-property:left,top;transition-duration:0ms;transition-timing-function:linear;
     pointer-events:none;
   }
@@ -888,7 +891,7 @@
   #dockInput:focus{border-color:#f4a8cb;box-shadow:0 0 0 3px rgba(244,168,203,.22)}
   .dock-input-row .send{width:40px;height:40px;flex:0 0 40px;font-size:16px}
   @media(max-width:560px){
-    .agent{width:9.6%}
+    .agent{width:10.4%}
     .fbubble{font-size:9px;padding:4px 7px;max-width:124px}
     .office-dock{border-radius:20px}
     .dock-scroll{max-height:clamp(240px,40vh,420px);min-height:180px}
@@ -2769,7 +2772,7 @@
   /* 좌표는 배경 이미지(office-bg-v6.png) 대비 % 입니다. */
   var OFFICE_NODES = {
     /* 각자 자리 (의자 앞) */
-    s_mong:[43,39.5], s_sunny:[38,67.5], s_han:[48,53], s_daon:[64,60], s_byul:[52,77],
+    s_mong:[44,39.5], s_sunny:[38,67.5], s_han:[48,53], s_daon:[64,60], s_byul:[52,77],
     /* 회의실 테이블 좌석 */
     m1:[14.5,46.5], m2:[19.5,47], m3:[16.5,37.5], m4:[22.5,31], m5:[28.5,39.5],
     m_in:[28,51], m_out:[31.5,55],
@@ -3077,7 +3080,7 @@
       st.zone = "meeting";
       setTimeout(function(){
         walkRoute(st, OFFICE_MEET[def.id], function(){
-          showBubble(st, lines[def.id], 5600);
+          setTimeout(function(){ showBubble(st, lines[def.id], 4200); }, i * 700);
         });
       }, i * 260);
     });
@@ -3092,7 +3095,7 @@
   function takeBreak(){
     buildOffice();
     setOfficeMode("cafe");
-    var lines = ["아아 한 잔 마시고 올게요 ☕","카페인 충전 중! ⚡","쿠키 하나만 집고… 🍪","따뜻한 라떼 한 잔 ☕","잠깐 숨 고르고 올게요 🌿"];
+    var lines = ["☕ 아아 한 잔!","⚡ 카페인 충전","🍪 쿠키 하나만","☕ 따뜻한 라떼","🌿 잠깐 숨 고르기"];
     AGENTS.forEach(function(def, i){
       var st = agentOf(def.id);
       if(!st) return;
@@ -3100,7 +3103,7 @@
       st.spot = OFFICE_CAFE[def.id];
       setTimeout(function(){
         walkRoute(st, OFFICE_CAFE[def.id], function(){
-          showBubble(st, lines[i % lines.length], 5600);
+          setTimeout(function(){ showBubble(st, lines[i % lines.length], 4200); }, i * 700);
         });
       }, i * 240);
     });
