@@ -3096,7 +3096,7 @@
       st.zone = "meeting";
       setTimeout(function(){
         walkRoute(st, OFFICE_MEET[def.id], function(){
-          setTimeout(function(){ showBubble(st, lines[def.id], 4200); }, i * 700);
+          setTimeout(function(){ showBubble(st, lines[def.id], 2600); }, i * 1900);
         });
       }, i * 260);
     });
@@ -3119,7 +3119,7 @@
       st.spot = OFFICE_CAFE[def.id];
       setTimeout(function(){
         walkRoute(st, OFFICE_CAFE[def.id], function(){
-          setTimeout(function(){ showBubble(st, lines[i % lines.length], 4200); }, i * 700);
+          setTimeout(function(){ showBubble(st, lines[i % lines.length], 2400); }, i * 1700);
         });
       }, i * 240);
     });
