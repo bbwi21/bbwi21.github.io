@@ -783,12 +783,19 @@
 
   /* 걷는 캐릭터 레이어 */
   .walk-layer{position:absolute;inset:0;z-index:120;pointer-events:none}
+  /* 책상·의자 앞쪽 가림막: 앉은 캐릭터를 의자 등받이·지휘석 책상 뒤로 넣어 준다 */
+  .office-fg{
+    position:absolute;left:32.528%;top:45.488%;width:35.014%;height:auto;
+    z-index:205;pointer-events:none;user-select:none;-webkit-user-drag:none;
+  }
   .agent{
     position:absolute;width:8.4%;transform:translate(-50%,-100%);
     transition-property:left,top;transition-duration:0ms;transition-timing-function:linear;
     pointer-events:none;
   }
   .agent-in{transform-origin:50% 100%;transform:scale(var(--sc,1));transition:transform .5s ease}
+  /* 자리에 앉은 모습은 살짝 작게 — 의자에 얹혀 보이도록 */
+  .agent.seated .agent-in{transform:scale(calc(var(--sc,1) * .94))}
   .agent img{
     display:block;width:100%;height:auto;pointer-events:auto;cursor:pointer;
     -webkit-user-drag:none;user-select:none;
@@ -959,8 +966,9 @@
 
           <div class="office-card">
             <div class="office-stage" id="officeStage">
-              <img class="office-img" id="officeImg" src="./office-bg-v6.jpg?v=19" alt="민선 님 비서실 3D 클레이 오피스 — 회의실·업무석·탕비실이 있는 사무실" draggable="false">
+              <img class="office-img" id="officeImg" src="./office-bg-v7.jpg?v=20" alt="민선 님 비서실 3D 클레이 오피스 — 회의실·업무석·탕비실이 있는 사무실" draggable="false">
               <div class="walk-layer" id="walkLayer"></div>
+              <img class="office-fg" src="./office-fg-v7.webp?v=20" alt="" aria-hidden="true" draggable="false">
               <div class="bubble-layer" id="bubbleLayer"></div>
               <button class="map-label room" type="button" data-room="assembly" style="left:15%;top:19%" aria-label="회의실로 이동"><i aria-hidden="true"></i>🏛️ 회의실</button>
               <button class="map-label room" type="button" data-room="command" style="left:34.5%;top:23%" aria-label="지휘석으로 이동"><i aria-hidden="true"></i>🎯 지휘석</button>
@@ -2771,24 +2779,24 @@
   var OFFICE_ZONE_NAME = {assembly:"대회의실", command:"지휘실", work:"업무존", lounge:"라운지"};
   var OFFICE_ZONE_TO = {assembly:"대회의실로", command:"지휘실로", work:"업무존으로", lounge:"라운지로"};
   var AGENTS = [
-    {id:"mong",  name:"몽이",      role:"비서실장 · 총괄",  img:"./sprites/mong.png?v=19",  zone:"command", chat:"command",  mention:"@몽이",
+    {id:"mong",  name:"몽이",      role:"비서실장 · 총괄",  img:"./sprites/mong.png?v=20",  zone:"command", chat:"command",  mention:"@몽이",
      lines:["민선 님, 다들 잘 돌아가고 있어요 🌸","지휘실에서 결산 보고 준비 중이에요","필요한 일은 저에게 말씀만 하세요!"]},
-    {id:"sunny", name:"써니 비서", role:"체험단 · 블로그",  img:"./sprites/sunny.png?v=19", zone:"work",    chat:"assembly", mention:"@써니비서",
+    {id:"sunny", name:"써니 비서", role:"체험단 · 블로그",  img:"./sprites/sunny.png?v=20", imgBack:"./sprites/sunny_back.png?v=20", zone:"work",    chat:"assembly", mention:"@써니비서",
      lines:["체험단 26건 정리 중이에요 ✍️","43번지 준비물 목록 만들게요!","블로그 초안 다듬고 있어요 ☺️"]},
-    {id:"han",   name:"한결 비서", role:"재무 · 자금",      img:"./sprites/han.png?v=19",   zone:"work",    chat:"command",  mention:"@한결비서",
+    {id:"han",   name:"한결 비서", role:"재무 · 자금",      img:"./sprites/han.png?v=20", imgBack:"./sprites/han_back.png?v=20",   zone:"work",    chat:"command",  mention:"@한결비서",
      lines:["월말 자금 마감 체크 중이에요 💼","자금일보 다시 맞춰볼게요!","11/30 세무 마감 준비 완료!","한국회계기준원 기준서 개정 점검 중이에요 📚"]},
-    {id:"daon",  name:"다온 비서", role:"청약 · 생활",      img:"./sprites/daon.png?v=19",  zone:"work",    chat:"lounge",   mention:"@다온비서",
+    {id:"daon",  name:"다온 비서", role:"청약 · 생활",      img:"./sprites/daon.png?v=20", imgBack:"./sprites/daon_back.png?v=20",  zone:"work",    chat:"lounge",   mention:"@다온비서",
      lines:["투룸 청약 오늘도 0건이에요 🏠","히로시마 일정 살펴보는 중!","달러박스 알림 대기하고 있어요"]},
-    {id:"byul",  name:"별하 비서", role:"사주 · 택일",      img:"./sprites/byul.png?v=19",  zone:"work",    chat:"assembly", mention:"@별하비서",
+    {id:"byul",  name:"별하 비서", role:"사주 · 택일",      img:"./sprites/byul.png?v=20", imgBack:"./sprites/byul_back.png?v=20",  zone:"work",    chat:"assembly", mention:"@별하비서",
      lines:["2028-09-23 택일 표 정리했어요 🔮","오늘 일진 살펴보는 중이에요","원국 펴 두고 기다릴게요 ✨"]}
   ];
 
   var officeTimer = null;
   /* ── 오피스 맵 v6 · 걸어 다니는 비서 5인 ─────────────── */
-  /* 좌표는 배경 이미지(office-bg-v6.png) 대비 % 입니다. */
+  /* 좌표는 배경 이미지(office-bg-v7.png) 대비 % 입니다. */
   var OFFICE_NODES = {
-    /* 각자 자리 (의자 앞) */
-    s_mong:[44,39.5], s_sunny:[38,67.5], s_han:[48,53], s_daon:[64,60], s_byul:[52,77],
+    /* 각자 자리 (의자 위) */
+    s_mong:[47.6,30.6], s_sunny:[36.33,63.0], s_han:[47.65,50.9], s_daon:[63.60,59.4], s_byul:[51.31,73.0],
     /* 회의실 테이블 좌석 */
     m1:[14.5,46.5], m2:[19.5,47], m3:[16.5,37.5], m4:[22.5,31], m5:[28.5,39.5],
     m_in:[28,51], m_out:[31.5,55],
@@ -2876,6 +2884,8 @@
 
   function buildOffice(){
     if(officeAgents.length) return;
+    /* 뒷모습 스프라이트 미리 받아 두기 */
+    AGENTS.forEach(function(def){ if(def.imgBack){ var pre = new Image(); pre.src = def.imgBack; } });
     var layer = document.getElementById("walkLayer");
     var blayer = document.getElementById("bubbleLayer");
     if(!layer || !blayer) return;
@@ -2909,9 +2919,10 @@
       var st = {
         def:def, el:box, inEl:inner, img:img, bub:bub,
         node:node, x:p[0], y:p[1], zone:"work", spot:null,
-        busy:false, queue:null, timer:null, bubTimer:null
+        busy:false, queue:null, timer:null, bubTimer:null, seated:false
       };
       placeAgent(st, p[0], p[1], 0);
+      applyAgentLook(st);
 
       box.addEventListener("click", function(e){ e.stopPropagation(); greetAgent(st); });
       box.addEventListener("keydown", function(e){
@@ -2919,6 +2930,16 @@
       });
       officeAgents.push(st);
     });
+  }
+
+  /* 업무석에 앉아 있으면 뒷모습(뒤통수·꼬리·등) 스프라이트, 그 외에는 정면 스프라이트 */
+  function applyAgentLook(st){
+    if(!st || !st.def.imgBack) return;
+    var seated = (st.zone === "work") && !st.busy && !st.queue && st.node === OFFICE_HOME[st.def.id];
+    if(seated === st.seated) return;
+    st.seated = seated;
+    st.el.classList.toggle("seated", seated);
+    st.img.src = seated ? st.def.imgBack : st.def.img;
   }
 
   function placeAgent(st, x, y, ms){
@@ -2941,6 +2962,7 @@
     if(!path){ if(done) done(); return false; }
     st.busy = true;
     st.el.classList.add("walking");
+    applyAgentLook(st);
     var i = 0;
     function step(){
       if(i >= path.length){
@@ -2952,6 +2974,7 @@
           return;
         }
         if(done) done();
+        applyAgentLook(st);
         return;
       }
       var id = path[i++];
